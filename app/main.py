@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 from core.config import get_settings
 from core.database import close_db_connections
-from models.base import reflect_tables
+from models.base import create_gtfs_tables
 from services.kafka_consumer import KafkaConsumerService
 from core.cache import close_redis_pool
 from core.database import engine
@@ -20,8 +20,8 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    logger.info("Application startup: Reflecting database tables...")
-    await reflect_tables(engine)
+    logger.info("Application startup: Creating GTFS database tables...")
+    await create_gtfs_tables(engine)
 
     app.state.consumer_service = KafkaConsumerService()
     app.state.consumer_task = asyncio.create_task(app.state.consumer_service.start())

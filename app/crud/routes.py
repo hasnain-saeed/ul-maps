@@ -1,13 +1,10 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncConnection
-from core.database import metadata
 from schemas.gtfs import RouteShape
+from models import routes, trips, shapes
 from utils.transformers import transform_points_to_routes
 
 async def get_all_shapes_by_route_name(conn: AsyncConnection, route_name: str) -> list[RouteShape]:
-    routes = metadata.tables['routes']
-    trips = metadata.tables['trips']
-    shapes = metadata.tables['shapes']
     query = (
         select(
             trips.c.direction_id,

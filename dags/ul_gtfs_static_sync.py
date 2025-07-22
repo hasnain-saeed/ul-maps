@@ -1,12 +1,9 @@
 from datetime import datetime
 
 from airflow.sdk import DAG
-from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
-
 from operators.load_gtfs_table_operator import LoadAllGTFSTablesOperator
 from operators.gtfs_download_operator import GTFSDownloadOperator
 from operators.gtfs_quality_check_operator import GTFSQualityCheckOperator
-from helpers.sql_queries import SqlQueries
 
 # Configuration
 GTFS_URL = "https://opendata.samtrafiken.se/gtfs/ul/ul.zip"
@@ -44,11 +41,6 @@ with DAG(
         }
     )
 
-    create_all_tables = SQLExecuteQueryOperator(
-        task_id="create_all_tables",
-        conn_id="gtfs_postgres",
-        sql=SqlQueries.create_all_tables
-    )
 
     load_all_gtfs = LoadAllGTFSTablesOperator(
         task_id="load_all_gtfs_tables",
@@ -58,10 +50,5 @@ with DAG(
         skip_missing_files=True
     )
 
-    create_indexes = SQLExecuteQueryOperator(
-        task_id="create_indexes",
-        conn_id="gtfs_postgres",
-        sql=SqlQueries.create_indexes
-    )
 
-    download_gtfs >> quality_check >> create_all_tables >> load_all_gtfs >> create_indexes
+    download_gtfs >> quality_check >> load_all_gtfs
