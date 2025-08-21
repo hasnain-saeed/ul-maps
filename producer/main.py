@@ -25,8 +25,8 @@ class GTFSRealtimeProducer:
         self.vp_poll_interval = int(os.getenv('VEHICLE_POSITIONS_POLL_INTERVAL', DEFAULT_INTERVAL))
 
         # Kafka topics
-        self.vehicle_positions_topic = 'gtfs_vehicle_positions'
-        self.trip_updates_topic = 'gtfs_trip_updates'
+        self.vehicle_positions_topic = 'vehicle_positions'
+        self.trip_updates_topic = 'trip_updates'
 
         # URLs
         self.vehicle_positions_url = f'{self.feed_url}/VehiclePositions.pb'

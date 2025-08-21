@@ -11,6 +11,6 @@ export const routesApi = {
   getStops: (routeId: string): Promise<RouteStop[]> => 
     apiClient.get<RouteStop[]>(`/routes/${routeId}/stops`),
 
-  getShape: (routeId: string): Promise<RouteShape> => 
-    apiClient.get<RouteShape>(`/routes/${routeId}/shape`),
+  getShape: (routeId: string): Promise<RouteShape[]> => 
+    apiClient.get<RouteShape[]>(`/routes/${routeId}/shape`),
 };

@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     # Kafka settings
     kafka_bootstrap_servers: str = "localhost:9092"
-    kafka_topics: list[str] = ["gtfs_vehicle_positions", "gtfs_trip_updates"]
+    kafka_topics: list[str] = ["vehicle_positions", "trip_updates"]
 
     # API settings
     api_title: str = "Transit Real-time Data Streaming API"

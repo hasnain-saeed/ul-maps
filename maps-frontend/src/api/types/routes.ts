@@ -15,7 +15,7 @@ export interface RouteStop {
 }
 
 export interface RouteShape {
-  id: string;
-  route_id: string;
+  shape_id: string;
+  direction_id: number;
   coordinates: [number, number][];
 }

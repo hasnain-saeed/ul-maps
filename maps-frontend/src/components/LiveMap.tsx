@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import maplibregl, { Map as MapLibreMap } from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useVehicleContext } from '../context/VehicleContext';
-import { VehicleLayer } from './map/layers';
+import { VehicleLayer, RoutesLayer } from './map/layers';
 import { UPPSALA_COORDINATES, INITIAL_ZOOM, MAP_STYLE_URL, MAP_CONFIG } from './map/utils/constants';
 
 const LiveMap = () => {
@@ -51,6 +51,12 @@ const LiveMap = () => {
         <VehicleLayer
           map={map.current}
           vehiclePositions={vehiclePositions}
+          isMapLoaded={isMapLoaded}
+        />
+      )}
+      {map.current && (
+        <RoutesLayer
+          map={map.current}
           isMapLoaded={isMapLoaded}
         />
       )}

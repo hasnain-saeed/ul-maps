@@ -6,12 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 
 from core.config import get_settings
-from core.database import close_db_connections
+from core.database import engine, close_db_connections
 from models.base import create_gtfs_tables
-from services.kafka_consumer import KafkaConsumerService
+from services.consumer_factory import consumer_factory
 from core.cache import close_redis_pool
-from core.database import engine
-from api.v1.api import api_router
+from api.v1.api import api_router as v1_router
 
 settings = get_settings()
 
@@ -23,9 +22,9 @@ async def lifespan(app: FastAPI):
     logger.info("Application startup: Creating GTFS database tables...")
     await create_gtfs_tables(engine)
 
-    app.state.consumer_service = KafkaConsumerService()
+    app.state.consumer_service = consumer_factory.get_consumer()
     app.state.consumer_task = asyncio.create_task(app.state.consumer_service.start())
-    logger.info("Application started - Kafka consumer running")
+    logger.info(f"Application started - {type(app.state.consumer_service).__name__} running")
 
     yield
 
@@ -35,7 +34,7 @@ async def lifespan(app: FastAPI):
         await app.state.consumer_task
     except asyncio.CancelledError:
         pass
-    logger.info("Application shutdown - Kafka consumer stopped")
+    logger.info("Application shutdown - Consumer stopped")
     await close_db_connections()
     await close_redis_pool()
 
@@ -68,7 +67,7 @@ async def root():
         "topics": settings.kafka_topics
     }
 
-app.include_router(api_router, prefix="/api/v1")
+app.include_router(v1_router, prefix="/api/v1")
 
 if __name__ == "__main__":
     uvicorn.run("main_new:app", host="0.0.0.0", port=8000, reload=True)

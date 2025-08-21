@@ -30,7 +30,7 @@ def transform_vehicle_positions_from_kafka(kafka_data: dict) -> List[Dict[str, A
         position = vehicle_data.get('position', {})
         vehicle_info = vehicle_data.get('vehicle', {})
         trip_info = vehicle_data.get('trip', {})
-        
+
         vehicle_dict = {
             'entity_id': entity.get('id'),
             'vehicle_id': vehicle_info.get('id'),
@@ -53,11 +53,11 @@ def transform_trip_updates_from_kafka(kafka_data: dict) -> List[Dict[str, Any]]:
         trip_info = trip_data.get('trip', {})
         vehicle_info = trip_data.get('vehicle', {})
         timestamp = trip_data.get('timestamp')
-        
+
         for stop_update in trip_data.get('stop_time_update', []):
             arrival = stop_update.get('arrival', {})
             departure = stop_update.get('departure', {})
-            
+
             update_dict = {
                 'entity_id': entity.get('id'),
                 'trip_id': trip_info.get('trip_id'),

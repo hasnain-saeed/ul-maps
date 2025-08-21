@@ -3,14 +3,14 @@ import json
 from typing import AsyncGenerator
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
-from api.deps import get_consumer_service, get_redis_dependency
-from services.kafka_consumer import KafkaConsumerService
+from api.deps import get_consumer_service
+from services.consumer import BaseConsumerService
 import logging
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-async def event_stream(consumer_service: KafkaConsumerService) -> AsyncGenerator[str, None]:
+async def event_stream(consumer_service: BaseConsumerService) -> AsyncGenerator[str, None]:
     """Generate SSE stream"""
     client_queue = asyncio.Queue(maxsize=100)
     consumer_service.add_client(client_queue)
@@ -47,19 +47,16 @@ async def event_stream(consumer_service: KafkaConsumerService) -> AsyncGenerator
         consumer_service.remove_client(client_queue)
 
 @router.get("/vehicle_positions")
-async def get_latest_vehicle_positions(cache=Depends(get_redis_dependency)):
+async def get_latest_vehicle_positions(consumer_service: BaseConsumerService = Depends(get_consumer_service)):
     """Get initial data of the vehicle positions before connecting with the stream"""
     try:
-        cached_data = await cache.get("latest_vehicle_positions")
-        if cached_data:
-            return json.loads(cached_data)
-        return {"type": "vehicle_positions", "data": []}
+        return await consumer_service.get_latest_data("vehicle_positions")
     except Exception as e:
         logger.error(f"Error retrieving cached vehicle positions: {e}")
         return {"type": "vehicle_positions", "data": []}
 
 @router.get("/stream")
-async def stream_events(consumer_service: KafkaConsumerService = Depends(get_consumer_service)):
+async def stream_events(consumer_service: BaseConsumerService = Depends(get_consumer_service)):
     """Stream real-time transit data via Server-Sent Events"""
     return StreamingResponse(
         event_stream(consumer_service),
